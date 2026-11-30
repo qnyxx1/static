@@ -1,32 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>...</title>
+  <title>qnyxx1</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
     html, body {
       width: 100%;
-      height: 100%;
-      background: #050505;
+      min-height: 100vh;
+      background-color: #050505;
+      background-image: url("backround.png");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      padding: 24px;
     }
-    img {
-      max-width: 90vw;
-      max-height: 90vh;
-      object-fit: contain;
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 40px 28px;
+      border-radius: 24px;
+      background: rgba(5, 5, 5, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: #141414;
+      margin-bottom: 16px;
+    }
+
+    .username {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      margin-bottom: 28px;
+    }
+
+    .links {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f5f5f5;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .link-btn:hover {
+      transform: translateY(-2px);
+      background: #1a1a1a;
+    }
+
+    .link-btn:active {
+      transform: translateY(0);
+    }
+
+    .link-btn.spotify:hover {
+      border-color: rgba(29, 185, 84, 0.6);
+      color: #1db954;
+    }
+
+    .link-btn.mal:hover {
+      border-color: rgba(46, 81, 162, 0.8);
+      color: #6b93ff;
+    }
+
+    .link-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <img src="tg.gif" alt="" />
+  <main class="card">
+    <img class="avatar" src="tg.gif" alt="qnyxx1" />
+
+    <h1 class="username">qnyxx1</h1>
+
+    <nav class="links" aria-label="Linkuri">
+      <a
+        class="link-btn spotify"
+        href="https://open.spotify.com/user/31q5pxrtb4qwufkjcr6es26qbsfi"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+        </svg>
+        <span>Spotify</span>
+      </a>
+
+      <a
+        class="link-btn mal"
+        href="https://myanimelist.net/profile/nvix"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4 5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4zm2.2 4h1.7l1.6 3.5L11.1 9h1.7v6h-1.4v-3.7l-1.4 3h-1l-1.4-3V15H6.2V9zm8.4 0h1.5l1.9 6h-1.5l-.3-1.2h-1.7L14.2 15h-1.5l1.9-6zm.7 1.7-.5 1.8h1l-.5-1.8z"/>
+        </svg>
+        <span>MyAnimeList</span>
+      </a>
+    </nav>
+  </main>
 </body>
 </html>
