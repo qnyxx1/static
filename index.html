@@ -56,7 +56,19 @@
       overflow: hidden;
     }
 
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
     .card {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       max-width: 380px;
       display: flex;
@@ -72,14 +84,70 @@
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
     }
 
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 20%),
+        rgba(255, 255, 255, 0.08),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin-bottom: 16px;
+      border-radius: 50%;
+    }
+
+    .avatar-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.32),
+        rgba(244, 63, 94, 0.45),
+        rgba(255, 255, 255, 0.12),
+        rgba(244, 63, 94, 0.35),
+        rgba(255, 255, 255, 0.32)
+      );
+      opacity: 0.55;
+      filter: blur(6px);
+      animation: avatar-glow 8s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes avatar-glow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     .avatar {
+      position: relative;
       width: 112px;
       height: 112px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.18);
       background: #141414;
-      margin-bottom: 16px;
+      display: block;
     }
 
     .username {
@@ -87,7 +155,15 @@
       font-weight: 700;
       letter-spacing: 0.02em;
       color: #ffffff;
-      margin-bottom: 28px;
+      margin-bottom: 6px;
+    }
+
+    .bio {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.56);
+      margin-bottom: 24px;
     }
 
     .links {
@@ -157,6 +233,8 @@
     }
 
     .page-wrap {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 380px;
       margin: 0 auto;
@@ -483,14 +561,122 @@
       font-variant-numeric: tabular-nums;
       color: rgba(255, 255, 255, 0.65);
     }
+
+    /* Visit Counter Pill */
+    .visit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(5, 5, 5, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .visit-badge svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.8;
+    }
+
+    /* GIF Lightbox */
+    .lightbox {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5, 5, 5, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-box {
+      position: relative;
+      max-width: min(90vw, 480px);
+      border-radius: 20px;
+      padding: 10px;
+      background: rgba(12, 12, 12, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lightbox.is-open .lightbox-box {
+      transform: scale(1);
+    }
+
+    .lightbox-img {
+      display: block;
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #141414;
+      color: #ffffff;
+      font-size: 1.1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .lightbox-close:hover {
+      background: #242424;
+      transform: scale(1.08);
+    }
   </style>
 </head>
 <body class="is-locked">
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
   <div class="page-wrap">
-  <main class="card">
-    <img class="avatar" src="tg.gif" alt="qnyxx1" />
+  <main class="card" id="profile-card">
+    <div class="avatar-wrap">
+      <img class="avatar" src="tg.gif" alt="qnyxx1" />
+    </div>
 
     <h1 class="username">qnyxx1</h1>
+    <p class="bio">// static \\</p>
 
     <nav class="links" aria-label="Linkuri">
       <a
@@ -543,6 +729,7 @@
 
       <a
         class="link-btn mystery"
+        id="mystery-link"
         href="-.gif"
         target="_blank"
         rel="noopener noreferrer"
@@ -610,6 +797,32 @@
       <span class="volume-value" id="volume-value">45%</span>
     </div>
   </section>
+
+  <div class="visit-badge" aria-label="Număr de vizite">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+    </svg>
+    <span id="visit-count">—</span>
+  </div>
+  </div>
+
+  <div
+    class="lightbox"
+    id="gif-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="Previzualizare"
+  >
+    <div class="lightbox-box">
+      <button
+        type="button"
+        class="lightbox-close"
+        id="lightbox-close"
+        aria-label="Închide"
+      >&times;</button>
+      <img class="lightbox-img" id="lightbox-img" alt="???" />
+    </div>
   </div>
 
   <div
@@ -738,6 +951,141 @@
 
       applyVolume(45);
       syncPlayUI();
+
+      /* Card cursor spotlight */
+      const profileCard = document.getElementById("profile-card");
+      profileCard.addEventListener("pointermove", (e) => {
+        const rect = profileCard.getBoundingClientRect();
+        profileCard.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+        profileCard.style.setProperty("--my", (e.clientY - rect.top) + "px");
+      });
+
+      /* ??? GIF Lightbox */
+      const mysteryLink = document.getElementById("mystery-link");
+      const gifLightbox = document.getElementById("gif-lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxClose = document.getElementById("lightbox-close");
+
+      function openLightbox() {
+        if (!lightboxImg.getAttribute("src")) {
+          lightboxImg.setAttribute("src", "-.gif");
+        }
+        gifLightbox.classList.add("is-open");
+        gifLightbox.setAttribute("aria-hidden", "false");
+      }
+
+      function closeLightbox() {
+        gifLightbox.classList.remove("is-open");
+        gifLightbox.setAttribute("aria-hidden", "true");
+      }
+
+      mysteryLink.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+          return;
+        }
+        e.preventDefault();
+        openLightbox();
+      });
+
+      lightboxClose.addEventListener("click", closeLightbox);
+      gifLightbox.addEventListener("click", (e) => {
+        if (e.target === gifLightbox) {
+          closeLightbox();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && gifLightbox.classList.contains("is-open")) {
+          closeLightbox();
+        }
+      });
+
+      /* Visit Counter */
+      const visitCountEl = document.getElementById("visit-count");
+      const counterEndpoints = [
+        "https://abacus.jasoncameron.dev/hit/qnyxx1.github.io/static",
+        "https://countapi.mileshilliard.com/api/v1/hit/qnyxx1-github-io/static"
+      ];
+
+      async function loadVisitCount() {
+        for (const url of counterEndpoints) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (typeof data.value === "number") {
+              visitCountEl.textContent = new Intl.NumberFormat().format(data.value);
+              return;
+            }
+          } catch (_) {
+            // Try fallback endpoint
+          }
+        }
+      }
+      loadVisitCount();
+
+      /* Subtle Background Particles */
+      const canvas = document.getElementById("particles-canvas");
+      const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (ctx && !reducedMotion) {
+        let width = 0;
+        let height = 0;
+        const particleCount = 34;
+        const particles = [];
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function createParticle(randomY) {
+          return {
+            x: Math.random() * width,
+            y: randomY ? Math.random() * height : height + Math.random() * 20,
+            r: 0.9 + Math.random() * 1.9,
+            vy: 0.18 + Math.random() * 0.38,
+            vx: (Math.random() - 0.5) * 0.22,
+            alpha: 0.14 + Math.random() * 0.4,
+            phase: Math.random() * Math.PI * 2
+          };
+        }
+
+        resizeCanvas();
+        for (let i = 0; i < particleCount; i++) {
+          particles.push(createParticle(true));
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+
+        function animateParticles() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.phase += 0.012;
+            p.y -= p.vy;
+            p.x += p.vx + Math.sin(p.phase) * 0.15;
+
+            if (p.y < -10 || p.x < -10 || p.x > width + 10) {
+              particles[i] = createParticle(false);
+              continue;
+            }
+
+            const pulse = p.alpha * (0.75 + 0.25 * Math.sin(p.phase * 1.5));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, " + pulse.toFixed(3) + ")";
+            ctx.fill();
+          }
+          requestAnimationFrame(animateParticles);
+        }
+
+        requestAnimationFrame(animateParticles);
+      }
     })();
   </script>
 </body>
