@@ -137,6 +137,56 @@
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    body.is-locked .page-wrap {
+      transform: scale(0.97);
+      opacity: 0.35;
+    }
+
+    /* Click Anywhere to Enter Overlay */
+    .enter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5, 5, 5, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .enter-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .enter-text {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+      animation: enter-pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes enter-pulse {
+      0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.99);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     /* Music Player Widget */
@@ -402,7 +452,17 @@
     }
   </style>
 </head>
-<body>
+<body class="is-locked">
+  <div
+    class="enter-overlay"
+    id="enter-overlay"
+    role="button"
+    tabindex="0"
+    aria-label="Click anywhere to enter"
+  >
+    <span class="enter-text">click anywhere to enter</span>
+  </div>
+
   <div class="page-wrap">
   <main class="card">
     <img class="avatar" src="tg.gif" alt="qnyxx1" />
@@ -472,7 +532,7 @@
     </nav>
   </main>
 
-  <section class="music-player" id="music-player" aria-label="Music Player">
+  <section class="music-player is-playing" id="music-player" aria-label="Music Player">
     <div class="music-top">
       <div class="cover-wrap">
         <img class="cover-img" src="MCR.png" alt="Give 'Em Hell, Kid" />
@@ -485,7 +545,7 @@
             <span></span>
             <span></span>
           </span>
-          <span id="track-status">Muzică</span>
+          <span id="track-status">Now Playing</span>
         </div>
         <div class="track-title" title="Give 'Em Hell, Kid">Give 'Em Hell, Kid</div>
       </div>
@@ -494,11 +554,11 @@
         type="button"
         class="music-toggle"
         id="music-toggle"
-        aria-pressed="false"
+        aria-pressed="true"
         aria-label="Pornește sau oprește muzica"
       >
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="toggle-text">OFF</span>
+        <span id="toggle-text">ON</span>
       </button>
     </div>
 
@@ -534,6 +594,7 @@
   <script>
     (() => {
       const audio = document.getElementById("bg-music");
+      const enterOverlay = document.getElementById("enter-overlay");
       const player = document.getElementById("music-player");
       const toggleBtn = document.getElementById("music-toggle");
       const toggleText = document.getElementById("toggle-text");
@@ -549,14 +610,22 @@
         high: "M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
       };
 
-      let userPaused = false;
+      let hasEntered = false;
+      let musicEnabled = true;
       let lastNonZeroVolume = 45;
 
-      function syncPlayUI(isPlaying) {
-        player.classList.toggle("is-playing", isPlaying);
-        toggleBtn.setAttribute("aria-pressed", String(isPlaying));
-        toggleText.textContent = isPlaying ? "ON" : "OFF";
-        trackStatus.textContent = isPlaying ? "Now Playing" : "Paused";
+      function syncPlayUI() {
+        player.classList.toggle("is-playing", musicEnabled);
+        toggleBtn.setAttribute("aria-pressed", String(musicEnabled));
+        toggleText.textContent = musicEnabled ? "ON" : "OFF";
+
+        if (!musicEnabled) {
+          trackStatus.textContent = "Paused";
+        } else if (audio.paused) {
+          trackStatus.textContent = "Ready";
+        } else {
+          trackStatus.textContent = "Now Playing";
+        }
       }
 
       function applyVolume(percent) {
@@ -574,38 +643,48 @@
       }
 
       function tryPlay() {
+        if (!musicEnabled) {
+          return Promise.resolve();
+        }
         return audio.play().then(() => {
-          syncPlayUI(true);
-          removeInteractionListeners();
+          syncPlayUI();
         }).catch(() => {
-          syncPlayUI(false);
+          syncPlayUI();
         });
       }
 
-      function onFirstInteraction(e) {
-        if (userPaused || !audio.paused) {
-          removeInteractionListeners();
+      function enterSite() {
+        if (hasEntered) {
           return;
         }
-        if (e.target && e.target.closest && e.target.closest("#music-toggle")) {
-          return;
-        }
+        hasEntered = true;
+        document.body.classList.remove("is-locked");
+        enterOverlay.classList.add("is-hidden");
+        enterOverlay.setAttribute("aria-hidden", "true");
+        document.removeEventListener("keydown", onEnterKey);
         tryPlay();
       }
 
-      function removeInteractionListeners() {
-        document.removeEventListener("click", onFirstInteraction);
-        document.removeEventListener("keydown", onFirstInteraction);
+      function onEnterKey(e) {
+        if (e.key === "Escape" || e.key === "Tab" || e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta") {
+          return;
+        }
+        if (e.key === " ") {
+          e.preventDefault();
+        }
+        enterSite();
       }
 
+      enterOverlay.addEventListener("click", enterSite);
+      document.addEventListener("keydown", onEnterKey);
+
       toggleBtn.addEventListener("click", () => {
-        if (audio.paused) {
-          userPaused = false;
+        musicEnabled = !musicEnabled;
+        if (musicEnabled) {
           tryPlay();
         } else {
-          userPaused = true;
           audio.pause();
-          removeInteractionListeners();
+          syncPlayUI();
         }
       });
 
@@ -621,16 +700,11 @@
         }
       });
 
-      audio.addEventListener("play", () => syncPlayUI(true));
-      audio.addEventListener("pause", () => syncPlayUI(false));
+      audio.addEventListener("play", syncPlayUI);
+      audio.addEventListener("pause", syncPlayUI);
 
       applyVolume(45);
-      syncPlayUI(false);
-
-      document.addEventListener("click", onFirstInteraction);
-      document.addEventListener("keydown", onFirstInteraction);
-
-      tryPlay();
+      syncPlayUI();
     })();
   </script>
 </body>
